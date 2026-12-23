@@ -28,11 +28,8 @@ final class Web {
     private static final long FRESH = 20_000;
 
     private final HttpServer http;
-    private final ExecutorService threads = Executors.newFixedThreadPool(2, r -> {
-        Thread t = new Thread(r, "vigie-web");
-        t.setDaemon(true);
-        return t;
-    });
+    // one for each connection: a visitor who stops halfway through a request does not hold back the others
+    private final ExecutorService threads = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("vigie-web").factory());
     private final Supplier<Future<?>> figures;
     private volatile String key;
     private byte[] answer;

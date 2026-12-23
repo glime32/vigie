@@ -40,6 +40,7 @@ public final class VigiePlugin extends JavaPlugin implements Listener {
     private String key;
     private double tickTime;
     private int ticks;
+    private long measured = System.currentTimeMillis();
 
     @Override
     public void onEnable() {
@@ -65,8 +66,9 @@ public final class VigiePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(visits, this);
         if (!isFolia()) getServer().getPluginManager().registerEvents(this, this);
         for (Player p : Bukkit.getOnlinePlayers()) p.getScheduler().run(this, t -> visits.start(p), null);
-        records.forgetBefore(System.currentTimeMillis() / 1000 - 86_400L * Math.max(45, getConfig().getInt("keep-days")));
-        Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, t -> minute(), 1200, 1200);
+        long keep = 86_400L * Math.max(1, getConfig().getInt("keep-days"));
+        Bukkit.getAsyncScheduler().runAtFixedRate(this, t -> records.forgetBefore(System.currentTimeMillis() / 1000 - keep), 0, 1, TimeUnit.DAYS);
+        Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, t -> minute(), 20, 20);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, e -> e.registrar().register(command(), "Link to the Vigie page"));
         getLogger().info("Page ready on port " + port + ", type /vigie for the link");
     }
@@ -97,11 +99,15 @@ public final class VigiePlugin extends JavaPlugin implements Listener {
         ticks++;
     }
 
+    /** Watches the clock, not the ticks: the slower the server, the longer 1200 of them take. */
     private void minute() {
+        long now = System.currentTimeMillis();
+        if (now - measured < 60_000) return;
+        measured = now;
         double mspt = ticks == 0 ? 0 : Math.round(10 * tickTime / ticks) / 10.0;
         tickTime = 0;
         ticks = 0;
-        records.load(new Report.Load(System.currentTimeMillis() / 1000, Bukkit.getOnlinePlayers().size(), mspt));
+        records.load(new Report.Load(now / 1000, Bukkit.getOnlinePlayers().size(), mspt));
     }
 
     private Path keyFile() {

@@ -13,19 +13,19 @@ const TEXTS = {
     when: { 1: 'in their first minute', 5: 'between 1 and 5 minutes', 10: 'between 5 and 10 minutes', 30: 'between 10 and 30 minutes', 60: 'between half an hour and an hour', day: 'and did not come back another day', week: 'within the week' },
     step: { 0: 'arrived', 1: '1 min', 5: '5 min', 10: '10 min', 30: '30 min', 60: '1 h', day: 'another day', week: 'a week later' },
     short: { 0: 'all', 30: '30', 10: '10', 5: '5', 1: '1 min', day: '+1 d', week: '+7 d' },
-    atMost: n => `up to ${n} players a day`,
+    atMost: n => `up to ${T.players(n)} a day`,
     stillThere: 'still there', of: 'of', numbers: 'Numbers',
     before: 'Just before they left', typed: 'Commands they looked for', spots: 'Where they left',
-    reasons: {
+    reasons: () => ({
       died: 'had died in the last minute', near: 'never went further than 50 blocks from where they arrived',
       idle: 'had not moved for two minutes', command: 'had typed a command that does not exist',
-    },
+    }),
     noReason: 'Nothing they have in common yet.',
     players: n => `${n.toLocaleString('en')} player${n === 1 ? '' : 's'}`,
-    hours: 'When your players are here', best: (d, h, n) => `Most crowded: ${d} around ${h}, ${n} players on average. A good time for an event.`,
-    days: 'New and returning players', fresh: 'new', back: 'returning',
-    slow: 'Slowdowns', noSlow: 'None. The server kept up every minute it was running.',
-    slowLine: (d, m, p, t) => [`${d}, ${m} min`, `${t} ms per tick, ${p} players`],
+    hours: 'When your players are here', best: (d, h, n) => `Most crowded: ${d} around ${h}, ${T.players(n)} on average. A good time for an event.`,
+    days: 'New and returning players', fresh: 'new', back: 'returning', both: (n, b) => `${n} new, ${b} returning`,
+    slow: 'Slowdowns', noSlow: 'None that lasted two minutes.',
+    slowLine: (d, m, p, t) => [`${d}, ${m} min`, `${t} ms per tick, ${T.players(p)}`],
   },
   fr: {
     period: '30 derniers jours', updated: t => `à jour à ${t}`,
@@ -35,25 +35,28 @@ const TEXTS = {
     few: n => n === 0 ? 'Pas encore de nouveau joueur.' : `${n} nouveau${n > 1 ? 'x' : ''} joueur${n > 1 ? 's' : ''} pour l’instant.`,
     fewLead: 'Cette page dira qui reste quand cinq d’entre eux seront arrivés depuis plus d’un jour.',
     recent: n => `${n} de plus ${n > 1 ? 'sont arrivés' : 'est arrivé'} depuis 24\u00a0heures, trop tôt pour savoir.`,
-    headline: (lost, all, when) => `<b>${lost} de vos ${all} nouveaux joueurs</b> sont partis ${when}.`,
+    headline: (lost, all, when) => `<b>${lost} de vos ${all} nouveaux joueurs</b> ${lost > 1 ? 'sont partis' : 'est parti'} ${when}.`,
     steady: all => `Vos ${all} nouveaux joueurs restent.`,
-    lead: (lost, all) => `C’est là que vous en perdez le plus. En tout, ${lost} sur ${all} sont partis dans la première heure sans jamais revenir.`,
+    lead: (lost, all) => `C’est là que vous en perdez le plus. En tout, ${lost} sur ${all} ${lost > 1 ? 'sont partis' : 'est parti'} dans la première heure sans jamais revenir.`,
     when: { 1: 'dès la première minute', 5: 'entre 1 et 5 minutes', 10: 'entre 5 et 10 minutes', 30: 'entre 10 et 30 minutes', 60: 'entre une demi-heure et une heure', day: 'sans revenir un autre jour', week: 'dans la semaine' },
     step: { 0: 'arrivés', 1: '1 min', 5: '5 min', 10: '10 min', 30: '30 min', 60: '1 h', day: 'un autre jour', week: '7 jours après' },
     short: { 0: 'tous', 30: '30', 10: '10', 5: '5', 1: '1 min', day: '+1 j', week: '+7 j' },
-    atMost: n => `jusqu’à ${n} joueurs par jour`,
+    atMost: n => `jusqu’à ${T.players(n)} par jour`,
     stillThere: 'encore là', of: 'sur', numbers: 'Les chiffres',
     before: 'Juste avant de partir', typed: 'Les commandes qu’ils cherchaient', spots: 'Où ils sont partis',
-    reasons: {
+    reasons: n => n > 1 ? {
       died: 'venaient de mourir, moins d’une minute avant', near: 'ne se sont jamais éloignés de plus de 50 blocs de leur arrivée',
       idle: 'n’avaient pas bougé depuis deux minutes', command: 'avaient tapé une commande qui n’existe pas',
+    } : {
+      died: 'venait de mourir, moins d’une minute avant', near: 'ne s’est jamais éloigné de plus de 50 blocs de son arrivée',
+      idle: 'n’avait pas bougé depuis deux minutes', command: 'avait tapé une commande qui n’existe pas',
     },
     noReason: 'Aucun point commun pour l’instant.',
     players: n => `${n.toLocaleString('fr')} joueur${n < 2 ? '' : 's'}`,
-    hours: 'Quand vos joueurs sont là', best: (d, h, n) => `Le plus de monde : ${d} vers ${h}, ${n} joueurs en moyenne. Un bon moment pour un événement.`,
-    days: 'Nouveaux et habitués', fresh: 'nouveaux', back: 'habitués',
-    slow: 'Ralentissements', noSlow: 'Aucun. Le serveur a tenu le rythme à chaque minute.',
-    slowLine: (d, m, p, t) => [`${d}, ${m} min`, `${t} ms par tick, ${p} joueurs`],
+    hours: 'Quand vos joueurs sont là', best: (d, h, n) => `Le plus de monde : ${d} vers ${h}, ${T.players(n)} en moyenne. Un bon moment pour un événement.`,
+    days: 'Nouveaux et habitués', fresh: 'nouveaux', back: 'habitués', both: (n, b) => `${n} nouveau${n > 1 ? 'x' : ''}, ${b} habitué${b > 1 ? 's' : ''}`,
+    slow: 'Ralentissements', noSlow: 'Aucun qui ait duré deux minutes.',
+    slowLine: (d, m, p, t) => [`${d}, ${m} min`, `${t} ms par tick, ${T.players(p)}`],
   },
 };
 
@@ -131,7 +134,7 @@ function month(days) {
     if (d.back) body += column(x, bottom - back, bar, back, 'var(--back)', !d.fresh);
     if (d.fresh) body += column(x, bottom - back - fresh, bar, Math.max(2, fresh - (d.back ? 2 : 0)), 'var(--new)', true);
     if (i % 7 === days.length % 7) body += `<text x="${x + bar / 2}" y="${bottom + 20}" text-anchor="middle">${label(d)}</text>`;
-    body += `<rect class="hit" x="${i * w}" y="0" width="${w}" height="${H}" data-tip="${label(d)} : ${d.fresh} ${T.fresh}, ${d.back} ${T.back}"/>`;
+    body += `<rect class="hit" x="${i * w}" y="0" width="${w}" height="${H}" data-tip="${label(d)} : ${T.both(d.fresh, d.back)}"/>`;
   });
   $('days').innerHTML = `<div class="key"><span style="--c:var(--new)">${T.fresh}</span><span style="--c:var(--back)">${T.back}</span></div>`
     + svg(W, H, body, T.days) + table(['', T.fresh, T.back], days.map(d => [label(d), d.fresh, d.back]));
@@ -156,7 +159,7 @@ function show({ load, report: r }) {
   if (r.newcomers) staircase(steps, r.newcomers < 5 ? null : worst);
 
   $('why').hidden = !r.lost;
-  list('reasons', r.reasons.length ? r.reasons.map(x => [['b', x.players], ['span', T.reasons[x.what]]]) : [[['span', ''], ['span', T.noReason]]]);
+  list('reasons', r.reasons.length ? r.reasons.map(x => [['b', x.players], ['span', T.reasons(x.players)[x.what]]]) : [[['span', ''], ['span', T.noReason]]]);
   $('typed-part').hidden = !r.typed.length;
   list('typed', r.typed.map(x => [['span', '/' + x.command], ['span', T.players(x.players)]]));
   $('spots-part').hidden = !r.spots.length;

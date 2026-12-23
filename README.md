@@ -18,14 +18,14 @@ Somebody who arrived less than a day ago is never counted as lost.
 
 ## Install
 
-Paper or Folia 26.3, Java 25. Put `vigie-1.0.0.jar` in `plugins/`, restart, and open port 8164. `/vigie` gives you the link.
+Paper or Folia 26.3, Java 25. Put `vigie-1.0.1.jar` in `plugins/`, restart, and open port 8164. `/vigie` gives you the link.
 
 The key is in the link, after the `#`. Whoever has the link can read the page and nothing else: it changes nothing on the server. `/vigie newkey` makes the old links useless. The page is plain HTTP: put it behind your web server if you want HTTPS.
 
 ```yaml
 port: 8164
 address: ""      # name to put in the link, empty: the one players use to join
-keep-days: 90
+keep-days: 90    # older visits are deleted; the page looks at the last 45 days
 journal: false   # true writes what the plugin does and why, to send with a bug report
 ```
 
@@ -55,7 +55,7 @@ C'est un plugin Paper et Folia qui affiche une page web depuis votre propre serv
 
 La page donne le moment où vous en perdez le plus, en une phrase et une courbe. Puis ce qui s'est passé juste avant : ils venaient de mourir, n'avaient jamais quitté le spawn, ne bougeaient plus, ou avaient tapé une commande qui n'existe pas. Elle liste ces commandes, les endroits où ils sont partis, les heures où vos joueurs sont là et les ralentissements du serveur (sauf sur Folia). Un joueur arrivé depuis moins d'un jour n'est jamais compté comme perdu.
 
-**Installer.** Paper ou Folia 26.3, Java 25. Mettez `vigie-1.0.0.jar` dans `plugins/`, redémarrez, ouvrez le port 8164. `/vigie` donne le lien, `/vigie newkey` rend les anciens inutiles. La page s'affiche en français ou en anglais selon votre navigateur.
+**Installer.** Paper ou Folia 26.3, Java 25. Mettez `vigie-1.0.1.jar` dans `plugins/`, redémarrez, ouvrez le port 8164. `/vigie` donne le lien, `/vigie newkey` rend les anciens inutiles. La page s'affiche en français ou en anglais selon votre navigateur.
 
 **Ce qui est gardé.** L'identifiant du joueur, ses heures de visite, sa dernière position, et le nom des commandes inconnues sans ce qui suit. Ni adresse IP, ni message, ni pseudo.
 

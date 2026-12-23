@@ -124,4 +124,11 @@ class ReportTest {
         load.add(new Load(2_000_000, 5, 400));
         assertEquals(List.of(new Slow(1_000_180, 4, 61, 36)), report().slow(), "a single bad minute is not a slowdown");
     }
+
+    /** A measure comes a little late when a tick takes half a second. */
+    @Test
+    void aSlowdownLastsAsLongAsTheClockSays() {
+        for (int i = 0; i < 9; i++) load.add(new Load(1_000_000 + i * 70, 30, 500));
+        assertEquals(List.of(new Slow(1_000_000, 10, 500, 30)), report().slow());
+    }
 }

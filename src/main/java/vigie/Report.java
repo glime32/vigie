@@ -192,7 +192,8 @@ record Report(int newcomers, int recent, List<Step> steps, int lost, List<Reason
             }
             if (run.size() > 1) {
                 Load worst = run.stream().max(Comparator.comparingDouble(Load::mspt)).orElseThrow();
-                found.add(new Slow(run.getFirst().time, run.size(), worst.mspt, worst.players));
+                int minutes = Math.round((run.getLast().time - run.getFirst().time) / 60f) + 1;
+                found.add(new Slow(run.getFirst().time, minutes, worst.mspt, worst.players));
             }
             run.clear();
             if (l.mspt > SLOW) run.add(l);
