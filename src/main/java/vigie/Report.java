@@ -18,8 +18,13 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/** What the page shows, worked out from the raw records. Times are in seconds. */
-record Report(int newcomers, List<Step> steps, int lost, List<Reason> reasons, List<Spot> spots, List<Typed> typed,
+/**
+ * What the page shows, worked out from the raw records. Times are in seconds.
+ *
+ * @param newcomers arrived in the last 30 days, but more than a day ago
+ * @param recent    arrived since: some are still playing, nobody can say yet whether they left
+ */
+record Report(int newcomers, int recent, List<Step> steps, int lost, List<Reason> reasons, List<Spot> spots, List<Typed> typed,
               double[][] hours, List<Day> days, List<Slow> slow) {
 
     /**
@@ -89,8 +94,9 @@ record Report(int newcomers, List<Step> steps, int lost, List<Reason> reasons, L
         ZoneId zone = now.getZone();
         Map<String, List<Visit>> byPlayer = visits.stream().sorted(Comparator.comparingLong(Visit::start))
                 .collect(Collectors.groupingBy(Visit::player, LinkedHashMap::new, Collectors.toList()));
-        List<Newcomer> newcomers = byPlayer.values().stream().filter(v -> v.getFirst().first && v.getFirst().start >= at - KEPT_DAYS * DAY)
+        List<Newcomer> arrivals = byPlayer.values().stream().filter(v -> v.getFirst().first && v.getFirst().start >= at - KEPT_DAYS * DAY)
                 .map(v -> new Newcomer(v, zone)).toList();
+        List<Newcomer> newcomers = arrivals.stream().filter(n -> n.first().start < at - DAY).toList();
 
         List<Step> steps = new ArrayList<>();
         for (int minutes : new int[]{1, 5, 10, 30, 60})
@@ -99,7 +105,7 @@ record Report(int newcomers, List<Step> steps, int lost, List<Reason> reasons, L
         steps.add(step(newcomers, "week", n -> n.first().start < at - 14 * DAY, Newcomer::stayed));
 
         List<Newcomer> lost = newcomers.stream().filter(n -> n.last().end < at - 2 * DAY && n.played() < HOUR && !n.cameBack()).toList();
-        return new Report(newcomers.size(), steps, lost.size(), reasons(lost, unknown), spots(lost), typed(newcomers, unknown),
+        return new Report(newcomers.size(), arrivals.size() - newcomers.size(), steps, lost.size(), reasons(lost, unknown), spots(lost), typed(arrivals, unknown),
                 hours(load, zone, at), days(byPlayer, zone, now.toLocalDate()), slow(load));
     }
 

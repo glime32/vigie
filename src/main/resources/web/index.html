@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vigie</title>
+<link rel="stylesheet" href="style.css">
+<script src="page.js" defer></script>
+</head>
+<body>
+<header><strong>Vigie</strong> <span id="period"></span> <span id="updated"></span></header>
+<main id="page" hidden>
+  <section>
+    <h1 id="headline"></h1>
+    <p id="lead"></p>
+    <figure id="steps"></figure>
+  </section>
+  <section id="why" class="two">
+    <div><h2 data-text="before"></h2><ul id="reasons"></ul></div>
+    <div>
+      <div id="typed-part"><h2 data-text="typed"></h2><ul id="typed" class="plain"></ul></div>
+      <div id="spots-part"><h2 data-text="spots"></h2><ul id="spots" class="plain"></ul></div>
+    </div>
+  </section>
+  <section>
+    <h2 data-text="hours"></h2>
+    <p id="best"></p>
+    <figure id="hours"></figure>
+  </section>
+  <section>
+    <h2 data-text="days"></h2>
+    <figure id="days"></figure>
+  </section>
+  <section id="slow-part">
+    <h2 data-text="slow"></h2>
+    <ul id="slow" class="plain"></ul>
+  </section>
+</main>
+<p id="notice"></p>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

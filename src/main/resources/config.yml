@@ -1,0 +1,17 @@
+# The page is at http://your-server:8164. /vigie gives the full link, with the key it needs.
+# La page est sur http://votre-serveur:8164. /vigie donne le lien complet, avec la clé.
+port: 8164
+
+# Name or address to put in that link. Empty: the one players use to join.
+# Nom ou adresse à mettre dans ce lien. Vide : celui que les joueurs utilisent.
+address: ""
+
+# Visits older than this are deleted.
+# Les visites plus anciennes sont effacées.
+keep-days: 90
+
+# For bug reports: writes what the plugin does and why in plugins/Vigie/journaux/.
+# Never a player name, an address or a message.
+# Pour signaler un bug : écrit ce que fait le plugin, et pourquoi, dans plugins/Vigie/journaux/.
+# Jamais un pseudo, une adresse ni un message.
+journal: false

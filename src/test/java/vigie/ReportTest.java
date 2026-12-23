@@ -61,10 +61,13 @@ class ReportTest {
     }
 
     @Test
-    void someoneWhoArrivedYesterdayIsNotLostYet() {
-        visit("fresh", 1, 60, true);
+    void nobodyIsSaidToHaveLeftOnTheirFirstDay() {
+        visit("stillPlaying", 0.001, 50, true);
+        visit("leftThisMorning", 0.4, 30, true);
         Report r = report();
-        assertEquals(1, r.newcomers());
+        assertEquals(0, r.newcomers());
+        assertEquals(2, r.recent());
+        assertEquals(0, step(r, "1").of());
         assertEquals(0, r.lost());
         assertEquals(0, step(r, "day").of());
         assertEquals(0, step(r, "week").of());
@@ -74,6 +77,7 @@ class ReportTest {
     void anOldArrivalIsOutOfThePicture() {
         visit("old", 45, 60, true);
         assertEquals(0, report().newcomers());
+        assertEquals(0, report().recent());
     }
 
     @Test

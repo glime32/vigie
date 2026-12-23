@@ -1,0 +1,10 @@
+name: Vigie
+version: "${version}"
+main: vigie.VigiePlugin
+api-version: "26.3"
+folia-supported: true
+description: A web page that shows when new players leave, and why.
+permissions:
+  vigie.admin:
+    description: Get the link to the page
+    default: op
