@@ -6,7 +6,7 @@ const TEXTS = {
     unreachable: 'The server does not answer. Trying again every minute.',
     few: n => n === 0 ? 'No new player yet.' : `${n} new player${n > 1 ? 's' : ''} so far.`,
     fewLead: 'This page starts to say who stays once five of them have arrived more than a day ago.',
-    recent: n => `${n} more arrived in the last 24 hours, too early to tell.`,
+    recent: n => `${n} more arrived in the last 24\u00a0hours, too early to tell.`,
     headline: (lost, all, when) => `<b>${lost} of your ${all} new players</b> left ${when}.`,
     steady: all => `Your ${all} new players are staying.`,
     lead: (lost, all) => `This is where you lose the most. In all, ${lost} of ${all} left within the first hour and never came back.`,
@@ -34,7 +34,7 @@ const TEXTS = {
     unreachable: 'Le serveur ne répond pas. Nouvel essai chaque minute.',
     few: n => n === 0 ? 'Pas encore de nouveau joueur.' : `${n} nouveau${n > 1 ? 'x' : ''} joueur${n > 1 ? 's' : ''} pour l’instant.`,
     fewLead: 'Cette page dira qui reste quand cinq d’entre eux seront arrivés depuis plus d’un jour.',
-    recent: n => `${n} de plus ${n > 1 ? 'sont arrivés' : 'est arrivé'} depuis 24 heures, trop tôt pour savoir.`,
+    recent: n => `${n} de plus ${n > 1 ? 'sont arrivés' : 'est arrivé'} depuis 24\u00a0heures, trop tôt pour savoir.`,
     headline: (lost, all, when) => `<b>${lost} de vos ${all} nouveaux joueurs</b> sont partis ${when}.`,
     steady: all => `Vos ${all} nouveaux joueurs restent.`,
     lead: (lost, all) => `C’est là que vous en perdez le plus. En tout, ${lost} sur ${all} sont partis dans la première heure sans jamais revenir.`,
@@ -86,7 +86,7 @@ function staircase(steps, worst) {
   let body = `<path class="wash" d="${line}V${bottom}H0Z"/><path class="curve" d="${line}"/><line class="axis" x2="${W}" y1="${bottom}" y2="${bottom}"/>`;
   steps.forEach((s, i) => {
     const x = i * w;
-    if (s === worst) body += `<line class="drop" x1="${x}" x2="${x}" y1="${y(steps[i - 1]) + 5}" y2="${y(s) - 5}"/>`
+    if (s === worst) body += `<line class="drop" x1="${x}" x2="${x}" y1="${y(steps[i - 1]) - 1}" y2="${y(s) + 1}"/>`
       + `<text class="loss" x="${x + 10}" y="${(y(steps[i - 1]) + y(s)) / 2 - 2}">−${s.lost}</text>`;
     // under the line, or above it when the axis is too close
     const label = y(s) + 24 < bottom - 8 ? y(s) + 24 : y(s) - 10;
@@ -115,6 +115,12 @@ function week(hours) {
   $('hours').innerHTML = html + '</div>' + table(['', ...Array(24).keys()], hours.map((r, i) => [day(i, 'long'), ...r]));
 }
 
+/** Only the top of a stack is rounded, and less when it is low. */
+function column(x, y, w, h, fill, rounded) {
+  const r = rounded ? Math.min(3, h / 2) : 0;
+  return `<path fill="${fill}" d="M${x} ${y + h}V${y + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${y + h}Z"/>`;
+}
+
 function month(days) {
   const W = $('page').clientWidth - 40, H = 210, bottom = 180, w = W / days.length, bar = Math.min(18, w * 0.65);
   const max = Math.max(1, ...days.map(d => d.fresh + d.back)), k = (bottom - 14) / max;
@@ -122,8 +128,8 @@ function month(days) {
   let body = `<line class="axis" x2="${W}" y1="${bottom}" y2="${bottom}"/><text x="0" y="8">${T.atMost(max)}</text>`;
   days.forEach((d, i) => {
     const x = i * w + (w - bar) / 2, back = d.back * k, fresh = d.fresh * k;
-    if (d.back) body += `<rect x="${x}" y="${bottom - back}" width="${bar}" height="${back}" fill="var(--back)" ${d.fresh ? '' : 'rx="3"'}/>`;
-    if (d.fresh) body += `<rect x="${x}" y="${bottom - back - fresh}" width="${bar}" height="${Math.max(2, fresh - (d.back ? 2 : 0))}" fill="var(--new)" rx="3"/>`;
+    if (d.back) body += column(x, bottom - back, bar, back, 'var(--back)', !d.fresh);
+    if (d.fresh) body += column(x, bottom - back - fresh, bar, Math.max(2, fresh - (d.back ? 2 : 0)), 'var(--new)', true);
     if (i % 7 === days.length % 7) body += `<text x="${x + bar / 2}" y="${bottom + 20}" text-anchor="middle">${label(d)}</text>`;
     body += `<rect class="hit" x="${i * w}" y="0" width="${w}" height="${H}" data-tip="${label(d)} : ${d.fresh} ${T.fresh}, ${d.back} ${T.back}"/>`;
   });
@@ -199,6 +205,7 @@ addEventListener('pointermove', e => {
   tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
   tip.style.top = e.clientY - 36 + 'px';
 });
+addEventListener('scroll', () => $('tip').hidden = true, { passive: true });
 let width = innerWidth;
 addEventListener('resize', () => {
   if (figures && innerWidth !== width) show(figures);

@@ -46,7 +46,7 @@ svg .loss { fill: var(--new); font: 600 17px "Fira Sans Condensed", sans-serif; 
 .axis { stroke: var(--line); }
 .curve { fill: none; stroke: var(--new); stroke-width: 2; stroke-linejoin: round; }
 .wash { fill: var(--new); opacity: .1; }
-.drop { stroke: var(--new); stroke-width: 6; stroke-linecap: round; }
+.drop { stroke: var(--new); stroke-width: 6; }
 .hit { fill: transparent; }
 
 #hours .grid { display: grid; grid-template-columns: 2.6rem repeat(24, minmax(0, 1fr)); gap: 2px; font-size: .8rem; color: var(--soft); }
