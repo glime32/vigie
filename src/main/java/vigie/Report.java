@@ -128,11 +128,12 @@ record Report(int newcomers, int recent, List<Step> steps, int lost, int seen, L
 
     /** What the lost newcomers have in common. One player can count for several reasons. */
     private static List<Reason> reasons(List<Newcomer> lost, Collection<Unknown> unknown) {
+        Map<String, List<Unknown>> typed = unknown.stream().collect(Collectors.groupingBy(Unknown::player));
         Map<String, Predicate<Newcomer>> tests = new LinkedHashMap<>();
         tests.put("died", n -> n.last().sinceDeath >= 0 && n.last().sinceDeath <= 60);
         tests.put("near", n -> n.visits.stream().allMatch(v -> v.away < 50));
         tests.put("idle", n -> n.last().idle >= 120);
-        tests.put("command", n -> unknown.stream().anyMatch(u -> u.player.equals(n.last().player) && u.time >= n.last().start && u.time <= n.last().end));
+        tests.put("command", n -> typed.getOrDefault(n.last().player, List.of()).stream().anyMatch(u -> u.time >= n.last().start && u.time <= n.last().end));
         return tests.entrySet().stream()
                 .map(t -> new Reason(t.getKey(), (int) lost.stream().filter(t.getValue()).count()))
                 .filter(r -> r.players > 0).sorted(Comparator.comparingInt(Reason::players).reversed()).toList();

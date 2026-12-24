@@ -10,10 +10,12 @@ import vigie.Report.Typed;
 import vigie.Report.Unknown;
 import vigie.Report.Visit;
 
+import java.time.Duration;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,6 +42,20 @@ class ReportTest {
 
     private static Step step(Report r, String after) {
         return r.steps().stream().filter(s -> s.after().equals(after)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void aMonthOnABusyServerIsWorkedOutInAMoment() {
+        List<Visit> visits = new ArrayList<>();
+        List<Unknown> typed = new ArrayList<>();
+        for (int i = 0; i < 6000; i++) {
+            String player = new UUID(3, i).toString();
+            long start = ZonedDateTime.now().toEpochSecond() - 5 * 86_400 - i;
+            visits.add(new Visit(player, start, start + 120, "world", 0, 0, 5, -1, 0, true));
+            for (int k = 0; k < 10; k++) typed.add(new Unknown(start - 60, player, "rtp"));
+        }
+        // the page gives up after ten seconds
+        assertTimeout(Duration.ofSeconds(1), () -> Report.of(visits, typed, List.of(), 0, ZonedDateTime.now()));
     }
 
     @Test

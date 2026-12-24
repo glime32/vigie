@@ -7,11 +7,13 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.command.UnknownCommandEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -21,31 +23,43 @@ final class Visits implements Listener {
     /** Seconds between two looks at where a player is, and between two writes. */
     private static final int LOOK = 5, WRITE = 60;
 
+    /** A Location is of no use once its world is closed, and a visit can outlive the world it began in. */
+    private record Place(UUID world, String name, double x, double y, double z, float yaw) {
+        static Place of(Location l) {
+            return new Place(l.getWorld().getUID(), l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw());
+        }
+
+        /** Another world counts as far away. */
+        double distance(Place p) {
+            return world.equals(p.world) ? Math.sqrt((x - p.x) * (x - p.x) + (y - p.y) * (y - p.y) + (z - p.z) * (z - p.z)) : 1000;
+        }
+    }
+
     /** Only touched from the thread of its player. */
     private static final class Current {
         final long start = now();
-        final Location arrival;
+        final Place arrival;
         final boolean first;
-        Location last;
+        Place last;
         double away;
         long moved = start, died = -1, written = start;
 
         Current(Player p) {
-            arrival = p.getLocation();
+            arrival = Place.of(p.getLocation());
             last = arrival;
             first = !p.hasPlayedBefore();
         }
 
-        void look(Location at) {
-            if (at.getWorld() != last.getWorld() || at.distanceSquared(last) > 0.25 || at.getYaw() != last.getYaw()) moved = now();
+        void look(Location now) {
+            Place at = Place.of(now);
+            if (at.distance(last) > 0.5 || at.yaw != last.yaw) moved = now();
             last = at;
-            // another world counts as far away
-            away = Math.max(away, at.getWorld() == arrival.getWorld() ? at.distance(arrival) : 1000);
+            away = Math.max(away, at.distance(arrival));
         }
 
         Report.Visit record(UUID player) {
             long end = now();
-            return new Report.Visit(player.toString(), start, end, last.getWorld().getName(), last.getBlockX(), last.getBlockZ(),
+            return new Report.Visit(player.toString(), start, end, last.name, (int) Math.floor(last.x), (int) Math.floor(last.z),
                     (int) away, died < 0 ? -1 : (int) (end - died), (int) (end - moved), first);
         }
     }
@@ -54,6 +68,8 @@ final class Visits implements Listener {
     private final Records records;
     private final Journal journal;
     private final Map<UUID, Current> visits = new ConcurrentHashMap<>();
+    /** The commands each player can use, as the server tells their client. */
+    private final Map<UUID, Set<String>> offered = new ConcurrentHashMap<>();
 
     Visits(Plugin plugin, Records records, Journal journal) {
         this.plugin = plugin;
@@ -85,6 +101,7 @@ final class Visits implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void quit(PlayerQuitEvent e) {
         end(e.getPlayer());
+        offered.remove(e.getPlayer().getUniqueId());
     }
 
     void end(Player p) {
@@ -105,7 +122,15 @@ final class Visits implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void unknown(UnknownCommandEvent e) {
-        if (e.getSender() instanceof Player p) records.unknown(new Report.Unknown(now(), p.getUniqueId().toString(), name(e.getCommandLine())));
+        if (!(e.getSender() instanceof Player p)) return;
+        String name = name(e.getCommandLine());
+        // the server says the same for "/msg" with nobody after it, and that command does exist
+        if (!offered.getOrDefault(p.getUniqueId(), Set.of()).contains(name)) records.unknown(new Report.Unknown(now(), p.getUniqueId().toString(), name));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void offered(PlayerCommandSendEvent e) {
+        offered.put(e.getPlayer().getUniqueId(), Set.copyOf(e.getCommands()));
     }
 
     /** What was typed after the name may be private, so it is dropped. */

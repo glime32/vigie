@@ -3,6 +3,8 @@ package vigie;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.ParsingException;
 import net.kyori.adventure.text.minimessage.translation.Argument;
 import net.kyori.adventure.text.minimessage.translation.MiniMessageTranslationStore;
 import net.kyori.adventure.translation.GlobalTranslator;
@@ -36,11 +38,30 @@ final class Messages {
             var builtIn = plugin.getResource("lang/" + lang + ".yml");
             if (builtIn != null)
                 yaml.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(builtIn, StandardCharsets.UTF_8)));
+            // a file written by an older version does not have the newer texts
+            yaml.options().copyDefaults(true);
             Map<String, String> texts = new HashMap<>();
-            for (String key : yaml.getKeys(true)) texts.put("vigie." + key, yaml.getString(key));
+            for (String key : yaml.getKeys(true)) {
+                String text = yaml.getString(key), wrong = problem(text);
+                if (wrong != null) {
+                    plugin.getLogger().warning("lang/" + lang + ".yml: " + key + " ignored. " + wrong);
+                    text = yaml.getDefaults() == null ? null : yaml.getDefaults().getString(key);
+                }
+                if (text != null) texts.put("vigie." + key, text);
+            }
             store.registerAll(Locale.forLanguageTag(lang.replace('_', '-')), texts);
         }
         GlobalTranslator.translator().addSource(store);
+    }
+
+    /** What MiniMessage has against a text, most often a § code, or null. Shown as it is, that text would fail every time. */
+    static String problem(String text) {
+        try {
+            MiniMessage.miniMessage().deserialize(text);
+            return null;
+        } catch (ParsingException e) {
+            return e.getMessage().lines().findFirst().orElse("");
+        }
     }
 
     static void close() {

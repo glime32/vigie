@@ -41,6 +41,7 @@ public final class VigiePlugin extends JavaPlugin implements Listener {
     private double tickTime;
     private int ticks;
     private long measured = System.currentTimeMillis();
+    private boolean empty;
 
     @Override
     public void onEnable() {
@@ -49,7 +50,8 @@ public final class VigiePlugin extends JavaPlugin implements Listener {
         journal.on(getConfig().getBoolean("journal"));
         int port = getConfig().getInt("port");
         try {
-            key = Files.exists(keyFile()) ? Files.readString(keyFile()).strip() : newKey();
+            key = Files.exists(keyFile()) ? Files.readString(keyFile()).strip() : "";
+            if (key.isEmpty()) key = newKey();
             records = new Records(getDataPath().resolve("vigie.db"), getLogger());
             Records.Before before = before();
             web = new Web(port, key, () -> records.report(ZonedDateTime.now(), before).thenApply(r -> new Figures(getPluginMeta().getVersion(), !isFolia(), r)));
@@ -110,6 +112,9 @@ public final class VigiePlugin extends JavaPlugin implements Listener {
     /** Watches the clock, not the ticks: the slower the server, the longer 1200 of them take. */
     private void minute() {
         long now = System.currentTimeMillis();
+        // with pause-when-empty-seconds, nothing runs while the server is empty: those minutes count as well
+        if (empty) for (; now - measured >= 120_000; measured += 60_000) records.load(new Report.Load(measured / 1000 + 60, 0, 0));
+        empty = Bukkit.getOnlinePlayers().isEmpty();
         if (now - measured < 60_000) return;
         measured = now;
         double mspt = ticks == 0 ? 0 : Math.round(10 * tickTime / ticks) / 10.0;
