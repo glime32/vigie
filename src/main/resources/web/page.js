@@ -22,8 +22,8 @@ const TEXTS = {
     }),
     noReason: 'Nothing they have in common yet.',
     source: d => `Before ${d}, these figures come from Plan.`,
-    seen: (n, all) => n ? `Known for ${n} of these ${all} players. The others left before Vigie was here, and Plan does not record it.`
-      : 'Not known yet: they left before Vigie was here, and Plan does not record it.',
+    seen: (n, all) => n ? `Known for ${n} of these ${all} players: Vigie was not here before, and Plan does not record it.`
+      : 'Not known yet: Vigie was not here, and Plan does not record it.',
     players: n => `${n.toLocaleString('en')} player${n === 1 ? '' : 's'}`,
     hours: 'When your players are here', best: (d, h, n) => `Most crowded: ${d} around ${h}, ${T.players(n)} on average. A good time for an event.`,
     days: 'New and returning players', fresh: 'new', back: 'returning', both: (n, b) => `${n} new, ${b} returning`,
@@ -56,8 +56,8 @@ const TEXTS = {
     },
     noReason: 'Aucun point commun pour l’instant.',
     source: d => `Avant le ${d}, ces chiffres viennent de Plan.`,
-    seen: (n, all) => n ? `Connu pour ${n} de ces ${all} joueurs. Les autres sont partis avant l’arrivée de Vigie, et Plan ne le note pas.`
-      : 'Pas encore connu : ils sont partis avant l’arrivée de Vigie, et Plan ne le note pas.',
+    seen: (n, all) => n ? `Connu pour ${n} de ces ${all} joueurs : Vigie n’était pas là avant, et Plan ne le note pas.`
+      : 'Pas encore connu : Vigie n’était pas là, et Plan ne le note pas.',
     players: n => `${n.toLocaleString('fr')} joueur${n < 2 ? '' : 's'}`,
     hours: 'Quand vos joueurs sont là', best: (d, h, n) => `Le plus de monde : ${d} vers ${h}, ${T.players(n)} en moyenne. Un bon moment pour un événement.`,
     days: 'Nouveaux et habitués', fresh: 'nouveaux', back: 'habitués', both: (n, b) => `${n} nouveau${n > 1 ? 'x' : ''}, ${b} habitué${b > 1 ? 's' : ''}`,

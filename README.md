@@ -31,6 +31,10 @@ journal: false   # true writes what the plugin does and why, to send with a bug 
 
 Both commands need `vigie.admin`, which operators have.
 
+### If you already use Plan
+
+In the code, not in 1.0.1 yet: with `plan-history: true`, the page also shows the visits [Plan](https://github.com/plan-player-analytics/Plan) recorded before you installed Vigie, so you do not start from an empty page. They are read through Plan's own query API and never copied. Plan does not record what players were doing just before they left, and the page says so.
+
 ## What is stored
 
 A SQLite file in `plugins/Vigie/`: for each visit, the player's UUID, start, end, last position, distance from their arrival, time since their last death and since they last moved. For unknown commands, the name only: `/login hunter2` is kept as `login`. No IP address, no chat, no player name.
@@ -56,6 +60,8 @@ C'est un plugin Paper et Folia qui affiche une page web depuis votre propre serv
 La page donne le moment où vous en perdez le plus, en une phrase et une courbe. Puis ce qui s'est passé juste avant : ils venaient de mourir, n'avaient jamais quitté le spawn, ne bougeaient plus, ou avaient tapé une commande qui n'existe pas. Elle liste ces commandes, les endroits où ils sont partis, les heures où vos joueurs sont là et les ralentissements du serveur (sauf sur Folia). Un joueur arrivé depuis moins d'un jour n'est jamais compté comme perdu.
 
 **Installer.** Paper ou Folia 26.3, Java 25. Mettez `vigie-1.0.1.jar` dans `plugins/`, redémarrez, ouvrez le port 8164. `/vigie` donne le lien, `/vigie newkey` rend les anciens inutiles. La page s'affiche en français ou en anglais selon votre navigateur.
+
+**Si vous avez déjà Plan.** Dans le code, pas encore dans la 1.0.1 : avec `plan-history: true`, la page montre aussi les visites que Plan a notées avant l'arrivée de Vigie. Elles sont lues dans Plan, jamais copiées. Plan ne note pas ce que les joueurs faisaient juste avant de partir, et la page le dit.
 
 **Ce qui est gardé.** L'identifiant du joueur, ses heures de visite, sa dernière position, et le nom des commandes inconnues sans ce qui suit. Ni adresse IP, ni message, ni pseudo.
 
