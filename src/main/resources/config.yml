@@ -10,6 +10,10 @@ address: ""
 # Les visites plus anciennes sont effacées.
 keep-days: 90
 
+# If you have Plan: also show the visits it recorded before you installed Vigie. Read from Plan, never copied.
+# Si vous avez Plan : montre aussi les visites qu'il a notées avant l'arrivée de Vigie. Lues dans Plan, jamais copiées.
+plan-history: false
+
 # For bug reports: writes what the plugin does and why in plugins/Vigie/journaux/.
 # Never a player name, an address or a message.
 # Pour signaler un bug : écrit ce que fait le plugin, et pourquoi, dans plugins/Vigie/journaux/.

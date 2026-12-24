@@ -51,7 +51,8 @@ public final class VigiePlugin extends JavaPlugin implements Listener {
         try {
             key = Files.exists(keyFile()) ? Files.readString(keyFile()).strip() : newKey();
             records = new Records(getDataPath().resolve("vigie.db"), getLogger());
-            web = new Web(port, key, () -> records.report(ZonedDateTime.now()).thenApply(r -> new Figures(getPluginMeta().getVersion(), !isFolia(), r)));
+            Records.Before before = before();
+            web = new Web(port, key, () -> records.report(ZonedDateTime.now(), before).thenApply(r -> new Figures(getPluginMeta().getVersion(), !isFolia(), r)));
         } catch (IOException | SQLException e) {
             getLogger().log(Level.SEVERE, "Could not start, is port " + port + " already in use?", e);
             journal.error("demarrage", e);
@@ -71,6 +72,13 @@ public final class VigiePlugin extends JavaPlugin implements Listener {
         Bukkit.getGlobalRegionScheduler().runAtFixedRate(this, t -> minute(), 20, 20);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, e -> e.registrar().register(command(), "Link to the Vigie page"));
         getLogger().info("Page ready on port " + port + ", type /vigie for the link");
+    }
+
+    private Records.Before before() {
+        if (!getConfig().getBoolean("plan-history")) return (from, to) -> Records.Past.NONE;
+        if (getServer().getPluginManager().getPlugin("Plan") != null) return new PlanHistory(getLogger());
+        getLogger().warning("plan-history is on, but Plan is not installed");
+        return (from, to) -> Records.Past.NONE;
     }
 
     @Override

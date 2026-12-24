@@ -28,6 +28,15 @@ final class Records {
     /** Newcomers are followed over 30 days, and up to two weeks after that. */
     private static final int READ_DAYS = 45;
 
+    /** Records of another plugin, between two times in seconds. */
+    interface Before {
+        Past read(long from, long to);
+    }
+
+    record Past(List<Visit> visits, List<Load> load) {
+        static final Past NONE = new Past(List.of(), List.of());
+    }
+
     private interface Work<T> {
         T run() throws SQLException;
     }
@@ -101,11 +110,25 @@ final class Records {
         });
     }
 
-    CompletableFuture<Report> report(ZonedDateTime now) {
+    /** @param before who to ask about the days when Vigie was not there */
+    CompletableFuture<Report> report(ZonedDateTime now, Before before) {
         return run(() -> {
-            long since = now.toEpochSecond() - READ_DAYS * DAY;
-            return Report.of(visits(since), unknown(since), load(since), now);
+            long since = now.toEpochSecond() - READ_DAYS * DAY, began = began(now.toEpochSecond());
+            Past past = began > since ? before.read(since, began) : Past.NONE;
+            List<Visit> visits = visits(since);
+            visits.addAll(past.visits);
+            List<Load> load = load(since);
+            load.addAll(past.load);
+            return Report.of(visits, unknown(since), load, past.visits.isEmpty() ? 0 : began, now);
         });
+    }
+
+    /** The oldest thing Vigie remembers. */
+    private long began(long now) throws SQLException {
+        try (PreparedStatement s = db.prepareStatement("SELECT min(?1, ifnull((SELECT min(start) FROM visits), ?1), ifnull((SELECT min(time) FROM load), ?1))")) {
+            s.setLong(1, now);
+            return s.executeQuery().getLong(1);
+        }
     }
 
     private List<Visit> visits(long since) throws SQLException {

@@ -23,9 +23,11 @@ import java.util.stream.Collectors;
  *
  * @param newcomers arrived in the last 30 days, but more than a day ago
  * @param recent    arrived since: some are still playing, nobody can say yet whether they left
+ * @param seen      lost players whom Vigie saw leave: the reasons and the places are theirs
+ * @param planUntil the visits before this time come from Plan, 0 if none does
  */
-record Report(int newcomers, int recent, List<Step> steps, int lost, List<Reason> reasons, List<Spot> spots, List<Typed> typed,
-              double[][] hours, List<Day> days, List<Slow> slow) {
+record Report(int newcomers, int recent, List<Step> steps, int lost, int seen, List<Reason> reasons, List<Spot> spots, List<Typed> typed,
+              double[][] hours, List<Day> days, List<Slow> slow, long planUntil) {
 
     /**
      * @param away       farthest the player went from where they arrived, in blocks
@@ -34,6 +36,10 @@ record Report(int newcomers, int recent, List<Step> steps, int lost, List<Reason
      * @param first      their very first visit to the server
      */
     record Visit(String player, long start, long end, String world, int x, int z, int away, int sinceDeath, int idle, boolean first) {
+        /** Plan knows when, not where nor what they were doing. */
+        static Visit fromPlan(String player, long start, long end, boolean first) {
+            return new Visit(player, start, end, null, 0, 0, 0, -1, 0, first);
+        }
     }
 
     record Unknown(long time, String player, String command) {
@@ -89,7 +95,7 @@ record Report(int newcomers, int recent, List<Step> steps, int lost, List<Reason
         }
     }
 
-    static Report of(Collection<Visit> visits, Collection<Unknown> unknown, Collection<Load> load, ZonedDateTime now) {
+    static Report of(Collection<Visit> visits, Collection<Unknown> unknown, Collection<Load> load, long planUntil, ZonedDateTime now) {
         long at = now.toEpochSecond();
         ZoneId zone = now.getZone();
         Map<String, List<Visit>> byPlayer = visits.stream().sorted(Comparator.comparingLong(Visit::start))
@@ -105,8 +111,10 @@ record Report(int newcomers, int recent, List<Step> steps, int lost, List<Reason
         steps.add(step(newcomers, "week", n -> n.first().start < at - 14 * DAY, Newcomer::stayed));
 
         List<Newcomer> lost = newcomers.stream().filter(n -> n.last().end < at - 2 * DAY && n.played() < HOUR && !n.cameBack()).toList();
-        return new Report(newcomers.size(), arrivals.size() - newcomers.size(), steps, lost.size(), reasons(lost, unknown), spots(lost), typed(arrivals, unknown),
-                hours(load, zone, at), days(byPlayer, zone, now.toLocalDate()), slow(load));
+        List<Newcomer> seen = lost.stream().filter(n -> n.visits.stream().allMatch(v -> v.world != null)).toList();
+        return new Report(newcomers.size(), arrivals.size() - newcomers.size(), steps, lost.size(), seen.size(),
+                reasons(seen, unknown), spots(seen), typed(arrivals, unknown),
+                hours(load, zone, at), days(byPlayer, zone, now.toLocalDate()), slow(load), planUntil);
     }
 
     private static LocalDate date(long time, ZoneId zone) {

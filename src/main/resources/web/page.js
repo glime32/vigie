@@ -21,6 +21,9 @@ const TEXTS = {
       idle: 'had not moved for two minutes', command: 'had typed a command that does not exist',
     }),
     noReason: 'Nothing they have in common yet.',
+    source: d => `Before ${d}, these figures come from Plan.`,
+    seen: (n, all) => n ? `Known for ${n} of these ${all} players. The others left before Vigie was here, and Plan does not record it.`
+      : 'Not known yet: they left before Vigie was here, and Plan does not record it.',
     players: n => `${n.toLocaleString('en')} player${n === 1 ? '' : 's'}`,
     hours: 'When your players are here', best: (d, h, n) => `Most crowded: ${d} around ${h}, ${T.players(n)} on average. A good time for an event.`,
     days: 'New and returning players', fresh: 'new', back: 'returning', both: (n, b) => `${n} new, ${b} returning`,
@@ -52,6 +55,9 @@ const TEXTS = {
       idle: 'n’avait pas bougé depuis deux minutes', command: 'avait tapé une commande qui n’existe pas',
     },
     noReason: 'Aucun point commun pour l’instant.',
+    source: d => `Avant le ${d}, ces chiffres viennent de Plan.`,
+    seen: (n, all) => n ? `Connu pour ${n} de ces ${all} joueurs. Les autres sont partis avant l’arrivée de Vigie, et Plan ne le note pas.`
+      : 'Pas encore connu : ils sont partis avant l’arrivée de Vigie, et Plan ne le note pas.',
     players: n => `${n.toLocaleString('fr')} joueur${n < 2 ? '' : 's'}`,
     hours: 'Quand vos joueurs sont là', best: (d, h, n) => `Le plus de monde : ${d} vers ${h}, ${T.players(n)} en moyenne. Un bon moment pour un événement.`,
     days: 'Nouveaux et habitués', fresh: 'nouveaux', back: 'habitués', both: (n, b) => `${n} nouveau${n > 1 ? 'x' : ''}, ${b} habitué${b > 1 ? 's' : ''}`,
@@ -158,8 +164,11 @@ function show({ load, report: r }) {
   $('steps').hidden = r.newcomers === 0;
   if (r.newcomers) staircase(steps, r.newcomers < 5 ? null : worst);
 
+  $('source').textContent = r.planUntil ? T.source(new Date(r.planUntil * 1000).toLocaleDateString(lang, { day: 'numeric', month: 'long' })) : '';
+
   $('why').hidden = !r.lost;
-  list('reasons', r.reasons.length ? r.reasons.map(x => [['b', x.players], ['span', T.reasons(x.players)[x.what]]]) : [[['span', ''], ['span', T.noReason]]]);
+  $('seen').textContent = r.seen < r.lost ? T.seen(r.seen, r.lost) : '';
+  list('reasons', r.reasons.length ? r.reasons.map(x => [['b', x.players], ['span', T.reasons(x.players)[x.what]]]) : r.seen ? [[['span', ''], ['span', T.noReason]]] : []);
   $('typed-part').hidden = !r.typed.length;
   list('typed', r.typed.map(x => [['span', '/' + x.command], ['span', T.players(x.players)]]));
   $('spots-part').hidden = !r.spots.length;

@@ -35,7 +35,7 @@ class ReportTest {
     }
 
     private Report report() {
-        return Report.of(visits, unknown, load, NOW);
+        return Report.of(visits, unknown, load, 0, NOW);
     }
 
     private static Step step(Report r, String after) {
@@ -95,6 +95,20 @@ class ReportTest {
         assertTrue(r.reasons().containsAll(List.of(new Reason("died", 2), new Reason("near", 1), new Reason("idle", 1))));
         assertEquals(List.of(new Spot("world", 105, 42, 2)), r.spots());
         assertEquals(List.of(new Typed("rtp", 2), new Typed("home", 1)), r.typed());
+    }
+
+    /** Plan knows when they left, not where they were: that must not pass for "never went far". */
+    @Test
+    void playersLostBeforeVigieHaveNoReason() {
+        visits.add(Visit.fromPlan("before", ago(10), ago(10) + 200, true));
+        visits.add(Visit.fromPlan("sameDay", ago(5), ago(5) + 100, true));
+        visits.add(new Visit("sameDay", ago(5) + 600, ago(5) + 700, "world", 0, 0, 3, -1, 0, false));
+        visits.add(new Visit("since", ago(4), ago(4) + 200, "world", 0, 0, 3, -1, 0, true));
+        Report r = report();
+        assertEquals(3, r.lost());
+        assertEquals(1, r.seen());
+        assertEquals(List.of(new Reason("near", 1)), r.reasons());
+        assertEquals(List.of(), r.spots());
     }
 
     @Test

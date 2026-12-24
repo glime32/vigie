@@ -29,6 +29,8 @@ h2 { font-size: 1.3rem; margin-bottom: .9rem; }
 p { color: var(--soft); max-width: 60ch; }
 h1 + p { margin-top: .8rem; }
 figure { margin-top: 1.6rem; }
+#source { margin-top: 1rem; font-size: .9rem; }
+#seen:not(:empty) { margin-bottom: .6rem; }
 
 .two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2.5rem 3.5rem; }
 .two > div > div + div { margin-top: 2rem; }
